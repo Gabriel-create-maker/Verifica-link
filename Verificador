@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>VerificaZap - Checador de Mensagens e Links</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 20px;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      background: #020617;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      border: 1px solid #1f2937;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #22c55e, #16a34a, #0f766e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #ecfdf5;
+      font-size: 18px;
+    }
+
+    .logo-text-title {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.02em;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #022c22;
+      color: #6ee7b7;
+      border: 1px solid #064e3b;
+    }
+
+    .toggle-simple {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .toggle-simple span.icon {
+      font-size: 14px;
+    }
+
+    .toggle-simple.active {
+      background: #022c22;
+      border-color: #16a34a;
+      color: #bbf7d0;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr);
+      gap: 18px;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #020617;
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid #111827;
+    }
+
+    .card-strong {
+      background: radial-gradient(circle at top left, rgba(34,197,94,0.14), transparent 55%);
+      border-color: #1f2937;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    h1 span.highlight {
+      color: #4ade80;
+    }
+
+    p.subtitle {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    textarea, input {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    input {
+      min-height: auto;
+    }
+
+    textarea:focus, input:focus {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.4);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(22,163,74,0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(22,163,74,0.45);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 15px rgba(22,163,74,0.3);
+    }
+
+    .btn-secondary {
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: #030712;
+    }
+
+    .btn-secondary span.icon {
+      font-size: 14px;
+    }
+
+    .btn-primary span.icon {
+      font-size: 16px;
+    }
+
+    .small-note {
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .small-note strong {
+      color: #e5e7eb;
+    }
+
+    .result {
+      margin-top: 12px;
+      border-radius: 14px;
+      padding: 10px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      display: none;
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .badge-level {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .nivel-alto {
+      background: #450a0a;
+      color: #fecaca;
+      border: 1px solid #b91c1c;
+    }
+
+    .nivel-medio {
+      background: #1f2933;
+      color: #fbbf24;
+      border: 1px solid #f59e0b;
+    }
+
+    .nivel-baixo {
+      background: #022c22;
+      color: #6ee7b7;
+      border: 1px solid #16a34a;
+    }
+
+    .result-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .result-text {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-bottom: 6px;
+    }
+
+    .result-list {
+      font-size: 12px;
+      color: #9ca3af;
+      padding-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    .result-list li {
+      margin-bottom: 3px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      margin-bottom: 6px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+    }
+
+    .pill.positive {
+      border-color: #16a34a;
+      color: #bbf7d0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .section-text {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+    }
+
+    .checklist {
+      font-size: 12px;
+      color: #e5e7eb;
+      padding-left: 16px;
+      margin-bottom: 8px;
+    }
+
+    .checklist li {
+      margin-bottom: 4px;
+    }
+
+    .highlight-box {
+      border-radius: 14px;
+      padding: 9px;
+      background: #020617;
+      border: 1px dashed #1f2937;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+    .highlight-box strong {
+      color: #e5e7eb;
+    }
+
+    .live-hints {
+      font-size: 11px;
+      color: #facc15;
+      margin-top: 4px;
+      min-height: 14px;
+    }
+
+    .examples-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      margin-bottom: 4px;
+    }
+
+    .example-btn {
+      border-radius: 999px;
+      padding: 3px 8px;
+      border: 1px dashed #374151;
+      font-size: 11px;
+      color: #e5e7eb;
+      background: #020617;
+      cursor: pointer;
+    }
+
+    .example-btn:hover {
+      background: #030712;
+    }
+
+    .share-box {
+      margin-top: 6px;
+      border-radius: 12px;
+      border: 1px dashed #374151;
+      padding: 8px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+
+    .share-box textarea {
+      min-height: 60px;
+      font-size: 11px;
+    }
+
+    .share-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      font-size: 11px;
+      color: #e5e7eb;
+    }
+
+    footer {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    footer a {
+      color: #9ca3af;
+      text-decoration: none;
+      border-bottom: 1px dashed #4b5563;
+    }
+
+    footer a:hover {
+      color: #e5e7eb;
+      border-color: #9ca3af;
+    }
+
+    .faq {
+      margin-top: 12px;
+      border-radius: 14px;
+      border: 1px solid #111827;
+      padding: 10px;
+      font-size: 12px;
+      background: #020617;
+    }
+
+    .faq-item + .faq-item {
+      margin-top: 6px;
+    }
+
+    .faq-question {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .faq-answer {
+      color: #9ca3af;
+    }
+
+    /* Modo simples */
+    body.simple-mode .subtitle,
+    body.simple-mode .section-text,
+    body.simple-mode .checklist,
+    body.simple-mode .faq {
+      display: none;
+    }
+
+    body.simple-mode h1 {
+      font-size: 26px;
+    }
+
+    body.simple-mode textarea,
+    body.simple-mode input {
+      font-size: 15px;
+    }
+
+    body.simple-mode .container {
+      max-width: 800px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="logo-icon">VZ</div>
+        <div>
+          <div class="logo-text-title">VerificaZap</div>
+          <div class="logo-text-sub">Checador rápido de golpes digitais</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="toggle-simple" class="toggle-simple">
+          <span class="icon">👵</span>
+          <span>Modo simples pra família</span>
+        </button>
+        <div class="tag">100% gratuito · não pede senha</div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Lado esquerdo: ferramenta -->
+      <section class="card card-strong">
+        <h1>Desconfie, <span class="highlight">verifique</span> antes de clicar.</h1>
+        <p class="subtitle">
+          Cole aqui a mensagem ou o link que você recebeu.  
+          Em segundos, te mostramos se parece ser golpe e o que fazer.
+        </p>
+
+        <div class="field-group">
+          <label for="mensagem">Mensagem (texto, pedido de dinheiro, código, etc.)</label>
+          <textarea id="mensagem" placeholder="Ex: Mãe, troquei de número. Preciso que faça um PIX urgente pra mim..."></textarea>
+          <div id="live-hints" class="live-hints"></div>
+          <div class="hint">Quanto mais detalhes você escrever, melhor a análise.</div>
+        </div>
+
+        <div class="examples-row">
+          <button class="example-btn" data-example="mae, troquei de numero. preciso que faca um pix urgente pra mim, mas so posso falar por aqui.">📌 Golpe de PIX urgente</button>
+          <button class="example-btn" data-example="parabéns!!! voce foi o grande ganhador do nosso sorteio. para liberar o premio, clique no link e preencha seus dados.">📌 Sorteio falso</button>
+          <button class="example-btn" data-example="olá, sou do suporte do seu banco. preciso do código que chegou por SMS para confirmar uma tentativa de acesso.">📌 Suporte falso do banco</button>
+        </div>
+
+        <div class="field-group">
+          <label for="link">Link (opcional)</label>
+          <input id="link" type="url" placeholder="https://exemplo.com/promoção-milionária" />
+          <div class="hint">Cole o link completo, começando com http:// ou https://</div>
+        </div>
+
+        <div class="button-row">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-primary" id="btn-verificar">
+              <span class="icon">🛡️</span>
+              <span>Verificar agora</span>
+            </button>
+            <button class="btn-secondary" id="btn-limpar">
+              <span class="icon">🧹</span>
+              <span>Limpar</span>
+            </button>
+          </div>
+          <div class="small-note">
+            <strong>Privacidade:</strong> nós não salvamos sua mensagem.  
+            Só usamos o texto para analisar o risco.
+          </div>
+        </div>
+
+        <div class="result" id="resultado">
+          <div id="nivel" class="badge-level">Nível de risco</div>
+          <div id="titulo-resultado" class="result-title"></div>
+          <div id="texto-resultado" class="result-text"></div>
+          <ul id="lista-resultado" class="result-list"></ul>
+
+          <div class="share-box" id="share-box">
+            <div class="share-title">Texto pronto pra avisar o grupo da família 👨‍👩‍👧</div>
+            <textarea id="share-text" readonly></textarea>
+            <div class="hint">Copie esse texto e cole no WhatsApp para avisar todo mundo.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lado direito: explicação simples -->
+      <section class="card">
+        <div class="section-title">Como o VerificaZap te ajuda</div>
+        <div class="section-text">
+          Pensado pra você, sua família e principalmente pra quem não entende muito de tecnologia.
+        </div>
+        <ul class="checklist">
+          <li>✅ Entende se há sinais típicos de golpe</li>
+          <li>✅ Explica de forma simples o que está estranho</li>
+          <li>✅ Dá dicas do que fazer em seguida</li>
+        </ul>
+
+        <div class="section-title">Golpes mais comuns que analisamos</div>
+        <div class="pill-row">
+          <div class="pill">PIX urgente</div>
+          <div class="pill">“Troquei de número”</div>
+          <div class="pill">Suporte falso do banco</div>
+          <div class="pill">Empréstimo fácil</div>
+          <div class="pill">Prêmio ou sorteio</div>
+          <div class="pill">Links suspeitos</div>
+          <div class="pill positive">Outros textos também</div>
+        </div>
+
+        <div class="section-title">Modo família 👵👨‍👩‍👧</div>
+        <div class="highlight-box">
+          Mostre esse site para pais e avós.  
+          <br /><br />
+          <strong>Regra de ouro:</strong> banco, governo e empresa séria <strong>nunca</strong> pedem:
+          <ul class="result-list" style="margin-top: 6px;">
+            <li>Senha completa</li>
+            <li>Código de SMS</li>
+            <li>PIX pra “liberar” conta ou prêmio</li>
+          </ul>
+        </div>
+
+        <div class="faq">
+          <div class="section-title">Perguntas rápidas</div>
+
+          <div class="faq-item">
+            <div class="faq-question">O site salva minhas mensagens?</div>
+            <div class="faq-answer">Não. A análise é feita só na hora, pensando em privacidade e segurança.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">Posso confiar 100% no resultado?</div>
+            <div class="faq-answer">Não. É uma ferramenta de apoio. Sempre use o bom senso e confirme por canais oficiais.</div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-question">O banco realmente nunca pede código?</div>
+            <div class="faq-answer">Bancos e empresas sérias não pedem senha completa ou código de SMS por WhatsApp.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>⚠️ Ferramenta educativa. Em dúvida, fale com o suporte oficial do banco ou serviço.</div>
+      <div>Feito com cuidado pra quem vive no WhatsApp 💚</div>
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById('btn-verificar');
+    const btnLimpar = document.getElementById('btn-limpar');
+    const mensagemInput = document.getElementById('mensagem');
+    const linkInput = document.getElementById('link');
+    const liveHints = document.getElementById('live-hints');
+    const toggleSimple = document.getElementById('toggle-simple');
+    const shareTextArea = document.getElementById('share-text');
+
+    const resultadoBox = document.getElementById('resultado');
+    const nivelBadge = document.getElementById('nivel');
+    const tituloResultado = document.getElementById('titulo-resultado');
+    const textoResultado = document.getElementById('texto-resultado');
+    const listaResultado = document.getElementById('lista-resultado');
+
+    function analisarTexto(texto, link) {
+      const full = (texto + ' ' + link).toLowerCase();
+
+      const motivos = [];
+      let nivel = 'baixo';
+      let titulo = 'Não identificamos sinais fortes de golpe.';
+      let explicacao = 'Mesmo assim, mantenha atenção. Em dúvida, confirme por outro canal (ligação ou pessoalmente).';
+
+      function aumentaRisco(novoNivel, motivo) {
+        if (motivo) motivos.push(motivo);
+        const ranking = { baixo: 1, medio: 2, alto: 3 };
+        if (ranking[novoNivel] > ranking[nivel]) {
+          nivel = novoNivel;
+        }
+      }
+
+      if (full.includes('pix') && (full.includes('urgente') || full.includes('agora'))) {
+        aumentaRisco('alto', 'Pedido de PIX com sensação de urgência.');
+      }
+
+      if (full.includes('código') || full.includes('codigo') || full.includes('senha')) {
+        aumentaRisco('alto', 'Pedido de código ou senha, o que é muito suspeito.');
+      }
+
+      if (full.includes('troquei de número') || full.includes('mudei de número')) {
+        aumentaRisco('medio', 'Mensagem de “troquei de número”, comum em golpes se passando por alguém da família.');
+      }
+
+      if (full.includes('prêmio') || full.includes('premio') || full.includes('ganhador')) {
+        aumentaRisco('medio', 'Promessa de prêmio ou sorteio pode ser golpe.');
+      }
+
+      if (link) {
+        try {
+          const url = new URL(link);
+          const host = url.hostname;
+          if (!host.endsWith('.com') && !host.endsWith('.com.br') && !host.endsWith('.gov.br')) {
+            aumentaRisco('medio', 'Link com domínio incomum.');
+          }
+          if (host.split('.').length > 3) {
+            aumentaRisco('medio', 'Domínio com muitos subdomínios pode ser tentativa de enganar.');
+          }
+        } catch (e) {
+          aumentaRisco('medio', 'Link parece inválido ou malformado.');
+        }
+      }
+
+      if (motivos.length === 0 && full.trim().length > 0) {
+        motivos.push('Nenhum padrão clássico de golpe foi identificado.');
+      }
+
+      if (nivel === 'alto') {
+        titulo = 'Alerta: há fortes sinais de que pode ser golpe.';
+        explicacao = 'Não envie PIX, não informe códigos ou senhas e não clique em links. Confirme com a pessoa por outro canal antes de qualquer coisa.';
+      } else if (nivel === 'medio') {
+        titulo = 'Cuidado: há sinais suspeitos nesta mensagem.';
+        explicacao = 'Pode ser golpe. Leia os pontos de atenção abaixo e confirme com a pessoa por ligação ou mensagem separada.';
+      }
+
+      return { nivel, titulo, explicacao, motivos };
+    }
+
+    function gerarTextoCompartilhar(nivel, motivos) {
+      let riscoTexto = 'baixo';
+      if (nivel === 'alto') riscoTexto = 'ALTO';
+      if (nivel === 'medio') riscoTexto = 'MÉDIO';
+
+      const motivosTexto = motivos.slice(0, 3).join(' / ');
+
+      return [
+        'Gente, tô encaminhando aqui:',
+        '',
+        'Acabei de verificar uma mensagem no site VerificaZap (checador de golpes).',
+        'Nível de risco detectado: ' + riscoTexto + '.',
+        motivosTexto ? 'Motivos: ' + motivosTexto : '',
+        '',
+        'Por segurança, não vamos enviar PIX, senha ou código, nem clicar em links estranhos.',
+        'Se alguém tiver dúvida, melhor confirmar por ligação com a pessoa ou com o banco oficial.'
+      ].filter(Boolean).join('\n');
+    }
+
+    btn.addEventListener('click', () => {
+      const texto = mensagemInput.value.trim();
+      const link = linkInput.value.trim();
+
+      if (!texto && !link) {
+        alert('Cole pelo menos uma mensagem ou um link para analisar.');
+        return;
+      }
+
+      const { nivel, titulo, explicacao, motivos } = an
